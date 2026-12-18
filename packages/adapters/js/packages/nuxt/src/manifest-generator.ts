@@ -11,6 +11,7 @@ import {
   globToRegex,
   literalPathToRegex,
   routePatternToRegex,
+  withoutCatchAllName,
 } from "./glob-to-regex.js";
 import { prependBaseURL } from "./fs-utils.js";
 
@@ -70,7 +71,10 @@ export class ManifestGenerator {
     // would otherwise reach them through the fallback, which the platform
     // serves without the query string.
     if (hasSSR) {
-      for (const route of this.buildInfo.serverRoutes ?? []) {
+      const handlerRoutes = new Set(
+        (this.buildInfo.serverRoutes ?? []).map(withoutCatchAllName),
+      );
+      for (const route of handlerRoutes) {
         if (route === "/**" || route === "/") continue;
         routes.push({
           source: routePatternToRegex(route, baseURL),
